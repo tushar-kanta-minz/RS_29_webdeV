@@ -3,11 +3,26 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight } from "lucide-react";
 import RainbowPrism from "@/components/RainbowPrism";
+import { useState } from "react";
+import EventParticlePopup from "./ui/EventParticlePopup";
 
 export default function AchievementsSection() {
+  type Achievement = {
+    image: string;
+    title: string;
+    number: string;
+  };
   const { scrollYProgress } = useScroll();
   const rotorRotation = useTransform(scrollYProgress, [0, 1], [0, 1440]);
+  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
 
+  const achievemants = [
+                { image: "/achievement-best-club.png", title: "Best Club Award", number: "01" },
+                { image: "/achievement-eyantra-2025.png", title: "E-Yantra 2025", number: "02" },
+                { image: "/achievement-roscon-2025.jpg", title: "ROSCon 2025", number: "03" },
+                { image: "/achievement-eyantra-air4.png", title: "E-Yantra AIR 4", number: "04" },
+                { image: "/achievement-team.png", title: "ROSCon 2024", number: "05" },
+              ]
   return (
     <main className="projects-page min-h-screen">
       <header className="projects-page-header">
@@ -42,27 +57,102 @@ export default function AchievementsSection() {
             </div>
             <RainbowPrism />
             <div className="achievement-card-grid">
-              {[
-                { image: "/achievement-best-club.png", title: "Best Club Award", number: "01" },
-                { image: "/achievement-eyantra-2025.png", title: "E-Yantra 2025", number: "02" },
-                { image: "/achievement-roscon-2025.jpg", title: "ROSCon 2025", number: "03" },
-                { image: "/achievement-eyantra-air4.png", title: "E-Yantra AIR 4", number: "04" },
-                { image: "/achievement-team.png", title: "ROSCon 2024", number: "05" },
-              ].map((award) => (
-                <article className="achievement-flip-card" key={award.number} tabIndex={0} aria-label={`${award.title}, hover or focus to reveal`}>
-                  <div className="achievement-flip-inner">
-                    <div className="achievement-card-face achievement-card-front">
-                      <img src={award.image} alt="" loading="lazy" decoding="async" />
+              {achievemants.map((event, index) => (
+                <article
+                  key={event.number}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`${event.title}, click to view details`}
+                  onClick={() => setSelectedAchievement(event)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedAchievement(event);
+                    }
+                  }}
+                  className={`
+                    group relative min-w-0 cursor-pointer outline-none
+                    lg:col-span-2
+                    ${index === 3 ? "lg:col-start-2" : ""}
+                    ${index === 4 ? "lg:col-start-4" : ""}
+                  `}
+                >
+
+                  {/* Outer technical frame */}
+                  <div className="relative p-[5px]">
+
+                    {/* Outer border */}
+                    <div className="pointer-events-none absolute inset-0 rounded-lg border border-white/[0.12] transition-all duration-500 group-hover:border-red-500/50 group-hover:shadow-[0_0_25px_rgba(220,20,40,0.10)]" />
+
+                    {/* Inner image container */}
+                    <div className="relative overflow-hidden rounded-md border border-white/[0.06] bg-[#08090c]">
+
+                      {/* Image - preserves original aspect ratio */}
+                      <img
+                        src={event.image}
+                        alt={event.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="
+                          relative z-0 block h-auto w-full
+                          object-contain
+                          transition-all duration-700 ease-out
+                          group-hover:scale-[1.025]
+                          group-hover:brightness-75
+                        "
+                      />
+
+                      {/* Subtle hover overlay */}
+                      <div className="pointer-events-none absolute inset-0 z-10 bg-red-950/0 transition-colors duration-500 group-hover:bg-red-950/10" />
+
+                      {/* View event indicator */}
+                      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <span className="font-mono-cyber border border-red-500/60 bg-black/70 px-5 py-3 text-[10px] tracking-[0.25em] text-white backdrop-blur-md">
+                          VIEW ACHIEVEMENT ↗
+                        </span>
+                      </div>
+
+                      {/* Corner brackets */}
+
+                      <span className="pointer-events-none absolute left-0 top-0 z-30 h-7 w-7 border-l-2 border-t-2 border-red-500 transition-all duration-300 group-hover:h-10 group-hover:w-10" />
+
+                      <span className="pointer-events-none absolute right-0 top-0 z-30 h-7 w-7 border-r-2 border-t-2 border-red-500 transition-all duration-300 group-hover:h-10 group-hover:w-10" />
+
+                      <span className="pointer-events-none absolute bottom-0 left-0 z-30 h-7 w-7 border-b-2 border-l-2 border-red-500 transition-all duration-300 group-hover:h-10 group-hover:w-10" />
+
+                      <span className="pointer-events-none absolute bottom-0 right-0 z-30 h-7 w-7 border-b-2 border-r-2 border-red-500 transition-all duration-300 group-hover:h-10 group-hover:w-10" />
+
                     </div>
-                    <div className="achievement-card-face achievement-card-back">
-                      <span>ROBOTICS SOCIETY</span>
-                      <h3>{award.title}</h3>
-                      <span className="achievement-card-accent">MILESTONE VERIFIED</span>
+
+                    {/* Technical index */}
+                    <div className="pointer-events-none absolute -top-3 left-4 z-40 flex items-center gap-2 bg-[#030303] px-2 py-1">
+                      <span className="h-1.5 w-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+
+                      <span className="font-mono-cyber text-[8px] tracking-[0.2em] text-white/40">
+                        ARCHIVE / {String(index + 1).padStart(2, "0")}
+                      </span>
                     </div>
+
+                    {/* Bottom technical line */}
+                    <div className="pointer-events-none absolute -bottom-2 right-4 z-40 flex items-center gap-1 bg-[#030303] px-2">
+                      <span className="h-px w-5 bg-red-500/70" />
+                      <span className="font-mono-cyber text-[8px] tracking-widest text-white/30">
+                        RS-{String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+
                   </div>
                 </article>
               ))}
             </div>
+            {/* Event popup */}
+                      {selectedAchievement && (
+                        <EventParticlePopup
+                          event={selectedAchievement}
+                          type="achievement"
+                          onClose={() => setSelectedAchievement(null)}
+                        />
+                      )}
           </div>
         </div>
       </section>

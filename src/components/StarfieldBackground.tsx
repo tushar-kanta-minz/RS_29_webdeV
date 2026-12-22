@@ -8,6 +8,15 @@ interface StarfieldBackgroundProps {
   className?: string;
 }
 
+interface Star {
+      x: number;
+      y: number;
+      size: number;
+      depth: number;
+      twinklePhase: number;
+      twinkleSpeed: number;
+      baseAlpha: number;
+    }
 /**
  * StarfieldBackground — a galaxy-style background with minimal, very small
  * interactive stars. Stars respond to cursor movement with a parallax
@@ -32,15 +41,7 @@ export default function StarfieldBackground({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    interface Star {
-      x: number;
-      y: number;
-      size: number;
-      depth: number;
-      twinklePhase: number;
-      twinkleSpeed: number;
-      baseAlpha: number;
-    }
+    
 
     let width = 0;
     let height = 0;
